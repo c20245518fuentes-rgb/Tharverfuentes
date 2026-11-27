@@ -1,6 +1,8 @@
 <section id="contact" class="neu-card">
           <h2 class="text-3xl font-bold text-red-900">Let's build together!</h2>
-          <form id="contact-form" action="/api/contact" method="post" class="mt-5 max-w-3xl space-y-3">
+          <form id="contact-form" action="https://formsubmit.co/c20245518.fuentes@csav.edu.ph" method="post" class="mt-5 max-w-3xl space-y-3">
+            <input type="hidden" name="_subject" value="New website contact message">
+
             <label for="name" class="block font-semibold text-red-950">Name</label>
             <input type="text" id="name" name="name" required class="neu-field">
 
@@ -34,18 +36,23 @@
       status.textContent = '';
 
       try {
-        const response = await fetch(form.action, {
+        const ajaxAction = form.action.replace('https://formsubmit.co/', 'https://formsubmit.co/ajax/');
+        const fields = Object.fromEntries(new FormData(form).entries());
+        const response = await fetch(ajaxAction, {
           method: 'POST',
-          body: new FormData(form),
-          headers: { Accept: 'application/json' }
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: JSON.stringify(fields)
         });
         const result = await response.json();
 
-        if (!response.ok) {
+        if (!response.ok || (result.success !== true && result.success !== 'true')) {
           throw new Error(result.message || 'Unable to send your message. Please try again.');
         }
 
-        status.textContent = 'Thanks! Your message has been sent.';
+        status.textContent = result.message || 'Thanks! Your message has been sent.';
         form.reset();
       } catch (error) {
         status.textContent = error instanceof Error
