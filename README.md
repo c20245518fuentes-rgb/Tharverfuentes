@@ -38,6 +38,17 @@ All commands are run from the root of the project, from a terminal:
 | `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `npm run astro -- --help` | Get help using the Astro CLI                     |
 
+## Contact form email
+
+The contact form sends submissions to `c20245518.fuentes@csav.edu.ph` through the Resend API from a server-side Astro endpoint. Before deploying:
+
+1. Create a Resend API key and verify the domain you want to send from.
+2. Set these environment variables in **Vercel → Project → Settings → Environment Variables**:
+   - `RESEND_API_KEY`: your Resend API key
+   - `RESEND_FROM_EMAIL`: a sender address on your verified domain, such as `Tharver Fuentes <contact@example.com>`
+3. Add the same variables to a local `.env` file to test locally. `.env` is ignored by Git; never expose these values in client-side code or commit them.
+4. Redeploy the Vercel project after adding or changing its environment variables.
+
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
