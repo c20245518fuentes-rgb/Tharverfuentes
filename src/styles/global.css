@@ -35,6 +35,15 @@
     @apply w-full rounded-2xl border border-[#E5DED4] bg-ivory px-4 py-3 text-[#5E2A35] shadow-[inset_5px_5px_10px_rgba(46,35,21,0.04),inset_-4px_-4px_9px_rgba(255,255,255,0.9)] outline-none transition focus:border-[#5E2A35] focus:ring-2 focus:ring-[#5E2A35]/15 dark:border-[#7B4B54] dark:bg-[#462130] dark:text-ivory;
   }
 
+  .honeypot {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .info-pill {
     @apply inline-flex items-center rounded-full border border-[#CBA45A]/70 bg-[#CBA45A]/12 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#5E2A35] dark:text-ivory;
   }

@@ -1,6 +1,6 @@
 <section id="contact" class="neu-card">
           <h2 class="text-3xl font-bold text-red-900">Let's build together!</h2>
-          <form id="contact-form" action="https://formsubmit.co/c20245518.fuentes@csav.edu.ph" method="post" class="mt-5 max-w-3xl space-y-3">
+          <form id="contact-form" action="/api/contact" method="post">
             <input type="hidden" name="_subject" value="New website contact message">
 
             <label for="name" class="block font-semibold text-red-950">Name</label>
@@ -10,13 +10,24 @@
             <input type="email" name="email" id="email" maxlength="254" required class="neu-field">
 
             <label for="message" class="block font-semibold text-red-950">Message</label>
-            <textarea name="message" id="message" rows="5" maxlength="5000" required class="neu-field"></textarea>
-
+            <textarea name="message" id="message" rows="5" maxlength="2000" required class="neu-field"></textarea>
+              
+            <div class="honeypot" aria-hidden="true">
+        <label for="website">Leave this field empty</label>
+        <input
+            id="website"
+            name="website"
+            type="text"
+            tabindex="-1"
+            autocomplete="off"
+        />
+    </div>
             <button type="submit" class="btn-primary mt-2">
               Send Message
             </button>
             <p id="contact-status" role="status" aria-live="polite"></p>
           </form>
+          
         </section>
 
 <script>
@@ -36,23 +47,31 @@
       status.textContent = '';
 
       try {
-        const ajaxAction = form.action.replace('https://formsubmit.co/', 'https://formsubmit.co/ajax/');
-        const fields = Object.fromEntries(new FormData(form).entries());
-        const response = await fetch(ajaxAction, {
+        const response = await fetch(form.action, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json'
-          },
-          body: JSON.stringify(fields)
+          body: new FormData(form),
+          headers: { Accept: 'application/json' }
         });
-        const result = await response.json();
 
-        if (!response.ok || (result.success !== true && result.success !== 'true')) {
-          throw new Error(result.message || 'Unable to send your message. Please try again.');
+        const responsePath = new URL(response.url).pathname.replace(/\/+$/, '');
+        if (response.redirected && responsePath === '/thanks') {
+          window.location.assign('/thanks');
+          return;
         }
 
-        status.textContent = result.message || 'Thanks! Your message has been sent.';
+        const result = await response.json().catch(() => null);
+
+        if (!response.ok) {
+          throw new Error(
+            result && typeof result.message === 'string'
+              ? result.message
+              : 'Unable to send your message. Please try again.'
+          );
+        }
+
+        status.textContent = result && typeof result.message === 'string'
+          ? result.message
+          : 'Thanks! Your message has been sent.';
         form.reset();
       } catch (error) {
         status.textContent = error instanceof Error
